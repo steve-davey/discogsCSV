@@ -1,4 +1,5 @@
 import { processReleaseData } from './ProcessReleaseData'
+import { OPTIONAL_ROW_NAMES, ROW_NAMES } from './RowNames'
 
 export default {
   name: 'FetchRelease',
@@ -10,6 +11,7 @@ export default {
 export async function fetchRelease(
   releaseIds: string[],
   rowsToProcess: string[][],
+  selectedFields: string[],
   onProgress: (loaded: number, total: number) => void
 ): Promise<(string | number)[][]> {
   const total = releaseIds.length
@@ -32,8 +34,12 @@ export async function fetchRelease(
       
       if (result.success) {
         const apiData = processReleaseData(id, result.data)
+        const selectedApiData = apiData.slice(1).filter((_, index) => {
+          const fieldName = ROW_NAMES[index + 1]
+          return !OPTIONAL_ROW_NAMES.includes(fieldName) || selectedFields.includes(fieldName)
+        })
         // Combine: [releaseId, other input columns, API data (excluding releaseId)]
-        const combinedRow = [id, ...fullRow.slice(1), ...apiData.slice(1)]
+        const combinedRow = [id, ...fullRow.slice(1), ...selectedApiData]
         processedData.push(combinedRow)
       } else {
         console.error(`Failed for ${id}:`, result)

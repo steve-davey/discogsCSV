@@ -6,12 +6,13 @@ import { parseCsvToArray } from '@/parser';
 import { prepareDownload } from './components/PrepareDownload';
 import { fetchRelease } from './components/FetchRelease';
 import { createSampleInputFile } from './components/CreateSampleInputFile';
-import { ROW_NAMES } from './components/RowNames';
+import { OPTIONAL_ROW_NAMES, ROW_NAMES } from './components/RowNames';
 
 const inputData = ref<string[][]>([])
 const outputData = ref<null | any[]>(null)
 const progress = ref<number>(0)
 const hasHeaders = ref<boolean>(false)
+const selectedFields = ref<string[]>([...OPTIONAL_ROW_NAMES])
 
 async function setFile(file: File) {
     inputData.value = await parseCsvToArray(file)
@@ -31,17 +32,20 @@ async function fetchReleases(rows: string[][]) {
             startIndex = 1
         }
         
-        const rowsToProcess = rows.slice(startIndex)
-        const releaseIds = rowsToProcess.map(row => row[0])
+        const rowsToProcess = rows.slice(startIndex).filter(row => row[0]?.trim())
+        const releaseIds = rowsToProcess.map(row => row[0].trim())
+        const fieldsToInclude = [...selectedFields.value]
         
-        const data = await fetchRelease(releaseIds, rowsToProcess, (loaded, total) => {
+        const data = await fetchRelease(releaseIds, rowsToProcess, fieldsToInclude, (loaded, total) => {
             progress.value = Math.round((loaded / total) * 100)
         })
         
         console.log('Fetched data from Discogs', data)
         
         // Build a header and prepend it to the output so PrepareDownload can simply write rows.
-        const apiHeaders = ROW_NAMES.slice(1); // Skip 'release_id'
+        const apiHeaders = ROW_NAMES.slice(1).filter(
+            name => !OPTIONAL_ROW_NAMES.includes(name) || fieldsToInclude.includes(name)
+        ); // Skip 'release_id'
         if (headerRow) {
             // Replace first cell with 'release_id', keep rest of input headers, then append API headers.
             const modifiedHeader = ['release_id', ...headerRow.slice(1), ...apiHeaders];
@@ -87,6 +91,14 @@ watch(outputData, newValue => {
         <input type="checkbox" id="hasHeaders" v-model="hasHeaders" />
         <label for="hasHeaders" style="margin-left: 8px;">First line contains headings</label>
     </div>
+
+    <fieldset style="margin: 10px 0;">
+        <legend>Optional output fields</legend>
+        <label v-for="field in OPTIONAL_ROW_NAMES" :key="field" style="margin-right: 12px;">
+            <input type="checkbox" v-model="selectedFields" :value="field" />
+            {{ field }}
+        </label>
+    </fieldset>
 
     <div>
         <FileUpload @file="setFile" />

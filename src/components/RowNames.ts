@@ -14,3 +14,12 @@ export const ROW_NAMES: string[] = [
   "barcode",
   "tracklist"
 ];
+
+export const OPTIONAL_ROW_NAMES = [
+  "country",
+  "year",
+  "genres",
+  "styles",
+  "barcode",
+  "tracklist"
+];

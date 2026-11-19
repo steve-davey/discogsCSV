@@ -19,3 +19,20 @@ DiscogsCSV is intended to do the following:
 - tracklist
 
 I have included a button to download a randomised sample input file.
+
+## Local development
+
+Start the Azure Functions API from the `api` directory in one terminal:
+
+```powershell
+cd api
+npm start
+```
+
+Start the Vite frontend from the repository root in another terminal:
+
+```powershell
+npm run dev
+```
+
+The Vite `/api` proxy targets the local Azure Functions host at `http://localhost:7071`. Configure a valid `DISCOGS_TOKEN` for the Functions host before making release lookups.
