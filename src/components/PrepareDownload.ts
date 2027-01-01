@@ -12,9 +12,7 @@ function escapeCSV(value: any): string {
   
   const str = String(value);
   
-  // If the value contains comma, quote, or newline, wrap it in quotes
   if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-    // Escape any existing quotes by doubling them
     return `"${str.replace(/"/g, '""')}"`;
   }
   
@@ -27,14 +25,11 @@ export function prepareDownload(data: any[][]) {
     return;
   }
 
-  // Expect the caller (App.vue) to have prepended a single header row.
-  // Serialize every row as-is (escape cells and join with commas).
   const rows = data.map(row =>
     row.map(cell => escapeCSV(cell)).join(',')
   ).join('\n');
 
-  // Replace the encodeURI approach with a Blob + object URL:
-  const csvString = rows; // already properly escaped & joined
+  const csvString = rows;
   const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
 
@@ -44,7 +39,6 @@ export function prepareDownload(data: any[][]) {
   document.body.appendChild(link);
   link.click();
 
-  // cleanup
   URL.revokeObjectURL(url);
   document.body.removeChild(link);
 }
