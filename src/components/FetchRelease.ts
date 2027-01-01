@@ -54,7 +54,7 @@ export async function fetchRelease(
       
     } catch (err) {
       console.error('API error for', id, ':', err)
-      processedData.push([...fullRow, `Release with ID ${id} does not exist`])
+      processedData.push([...fullRow, `Could not retrieve release ID ${id}; check the local API connection and try again`])
       loaded++
       onProgress(loaded, total)
     }
