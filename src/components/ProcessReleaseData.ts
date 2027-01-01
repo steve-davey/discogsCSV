@@ -32,6 +32,7 @@ export function processReleaseData(releaseId: string, data: GetReleaseResponse) 
   const formattedTracklist = tracklist.join(delimiter)
   const preformattedDescriptions = descriptions.toString().replace('"', '""').replace(/,/g, ', ')
   const formattedDescriptions = '"' + preformattedDescriptions + '"'
+  const formattedYear = year === 0 ? 'none' : year
   const formattedData: any[] = [
     releaseId,
     formattedArtists,
@@ -42,7 +43,7 @@ export function processReleaseData(releaseId: string, data: GetReleaseResponse) 
     formattedLabels,
     formattedCatNo,
     country,
-    year,
+    formattedYear,
     formattedGenres,
     formattedStyles,
     formattedBarcode,
