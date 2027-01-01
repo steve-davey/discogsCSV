@@ -38,7 +38,6 @@ export async function fetchRelease(
           const fieldName = ROW_NAMES[index + 1]
           return !OPTIONAL_ROW_NAMES.includes(fieldName) || selectedFields.includes(fieldName)
         })
-        // Combine: [releaseId, other input columns, API data (excluding releaseId)]
         const combinedRow = [id, ...fullRow.slice(1), ...selectedApiData]
         processedData.push(combinedRow)
       } else {
